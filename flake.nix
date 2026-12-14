@@ -5,10 +5,6 @@
     nixpkgs-vesktop.url = "github:NixOS/nixpkgs/nixos-unstable";
     hyprland.url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
     nvf.url = "github:notashelf/nvf";
-    mangowc = {
-      url = "github:mangowm/mango";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,9 +13,12 @@
       url = "github:youwen5/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Noctalia und seine Qt-Laufzeit auf dem Stand des laufenden Systems halten.
+    noctalia-nixpkgs.url = "github:nixos/nixpkgs/2fc6539b481e1d2569f25f8799236694180c0993";
     noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/noctalia-shell/272cd91408b5ff6e329e6397eed042fe422069e7";
+      inputs.nixpkgs.follows = "noctalia-nixpkgs";
+      inputs.noctalia-qs.url = "github:noctalia-dev/noctalia-qs/70fea8a39a908e395de63024a4dfdb829bff1ffe";
     };
   };
   outputs =
@@ -28,7 +27,6 @@
       nixpkgs,
       nvf,
       home-manager,
-      mangowc,
       ...
     }@inputs:
     let
@@ -52,7 +50,6 @@
           ./qt-dev.nix
           home-manager.nixosModules.default
           nvf.nixosModules.default
-          mangowc.nixosModules.mango
 
           {
             programs.nix-ld.enable = true;

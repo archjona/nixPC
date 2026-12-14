@@ -323,6 +323,28 @@ in
   };
   programs.noctalia-shell = {
     enable = true;
+    package =
+      let
+        system = pkgs.stdenv.hostPlatform.system;
+        mesa = inputs.noctalia-nixpkgs.legacyPackages.${system}.mesa;
+      in
+      inputs.noctalia.packages.${system}.default.overrideAttrs (old: {
+        # Mango 0.19 stellt Workspaces über ext-workspace-v1 bereit.
+        # Ältere Mango-Versionen können weiter das DWL-Backend verwenden.
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace Services/Compositor/CompositorService.qml \
+            --replace-fail 'import Quickshell.Io' $'import Quickshell.Io\nimport Quickshell.DWL' \
+            --replace-fail 'currentDesktop.toLowerCase().includes("mango"))' \
+                           'currentDesktop.toLowerCase().includes("mango") && DwlIpc.available)'
+        '';
+        # Die festgehaltene Qt-Laufzeit braucht einen zu ihrer glibc passenden EGL-Treiber.
+        preFixup = old.preFixup + ''
+          qtWrapperArgs+=(
+            --set __EGL_VENDOR_LIBRARY_FILENAMES "${mesa}/share/glvnd/egl_vendor.d/50_mesa.json"
+            --set LIBGL_DRIVERS_PATH "${mesa}/lib/dri"
+          )
+        '';
+      });
     settings = {
       settingsVersion = 59;
 

@@ -336,11 +336,9 @@
     yazi
     playerctl
     quickshell
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.nixpkgs-vesktop.legacyPackages.${pkgs.stdenv.hostPlatform.system}.vesktop
     libreoffice
     wlr-randr
-    teamspeak6-client
     joplin-desktop
     r2modman
     xwayland-satellite
