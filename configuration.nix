@@ -345,6 +345,7 @@
     qbittorrent
     flatpak
     firefox
+    codex
   ];
 
   xdg.portal.enable = true;
