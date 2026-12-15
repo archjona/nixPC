@@ -321,14 +321,35 @@ in
       force = true;
     };
   };
+  systemd.user.services.noctalia-shell = {
+    Unit = {
+      Description = "Noctalia Shell für Mango";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${config.programs.noctalia-shell.package}/bin/noctalia-shell";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+  };
   programs.noctalia-shell = {
     enable = true;
     package =
       let
         system = pkgs.stdenv.hostPlatform.system;
         mesa = inputs.noctalia-nixpkgs.legacyPackages.${system}.mesa;
+        shell = inputs.noctalia.packages.${system}.default.override (args: {
+          quickshell = args.quickshell.overrideAttrs (old: {
+            # Wayland übergibt den FD an den Client. Nach mmap gehört er geschlossen.
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace src/wayland/buffer/dmabuf.cpp \
+                --replace-fail 'this->formatTable = mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0);' \
+                               $'this->formatTable = mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0);\n\t::close(fd);'
+            '';
+          });
+        });
       in
-      inputs.noctalia.packages.${system}.default.overrideAttrs (old: {
+      shell.overrideAttrs (old: {
         # Mango 0.19 stellt Workspaces über ext-workspace-v1 bereit.
         # Ältere Mango-Versionen können weiter das DWL-Backend verwenden.
         postPatch = (old.postPatch or "") + ''
@@ -340,6 +361,7 @@ in
         # Die festgehaltene Qt-Laufzeit braucht einen zu ihrer glibc passenden EGL-Treiber.
         preFixup = old.preFixup + ''
           qtWrapperArgs+=(
+            --set NOCTALIA_PAM_SERVICE noctalia-shell
             --set __EGL_VENDOR_LIBRARY_FILENAMES "${mesa}/share/glvnd/egl_vendor.d/50_mesa.json"
             --set LIBGL_DRIVERS_PATH "${mesa}/lib/dri"
           )

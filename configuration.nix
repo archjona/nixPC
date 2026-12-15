@@ -270,6 +270,16 @@
 
   programs.mango.enable = true;
 
+  # Quickshell lädt PAM im eigenen Prozess und braucht dessen glibc-Version.
+  security.pam.services.noctalia-shell.text =
+    let
+      pam = inputs.noctalia-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pam;
+    in
+    ''
+      auth    required ${pam}/lib/security/pam_unix.so
+      account required ${pam}/lib/security/pam_unix.so
+    '';
+
   fonts.packages = with pkgs; [
     nerd-fonts.geist-mono
   ];
